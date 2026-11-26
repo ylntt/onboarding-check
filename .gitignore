@@ -16,9 +16,7 @@ data/
 
 # 前端
 node_modules/
-frontend/dist/
-.ssh-check.mjs
-.ssr-check.mjs
+# 注意：frontend/dist 是刻意提交的，见 README「为什么提交了构建产物」
 npm-debug.log*
 
 # 系统

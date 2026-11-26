@@ -25,11 +25,13 @@ docker compose up --build
 ```bash
 python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cd frontend && npm install && npm run build && cd ..
 cp .env.example .env
 python app.py
 # 打开 http://127.0.0.1:8000
 ```
+
+> **为什么提交了 `frontend/dist`**：这样评审只要 `pip install` 就能看到完整界面，不必装 Node。
+> 改了前端代码后重新构建：`cd frontend && npm install && npm run build`。
 
 ### 不起 Web 也能用（命令行）
 
