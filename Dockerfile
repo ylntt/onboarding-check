@@ -23,6 +23,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend ./backend
 COPY app.py ./
+COPY fixtures ./fixtures
 COPY --from=web /web/dist ./frontend/dist
 
 RUN useradd --create-home --shell /usr/sbin/nologin appuser \

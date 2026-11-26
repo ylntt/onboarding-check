@@ -42,7 +42,7 @@ export default function App() {
         </div>
       </header>
 
-      {route.name === 'report' ? <Report id={route.id} /> : <Home />}
+      {route.name === 'report' ? <Report id={route.id} /> : <Home health={health} />}
 
       <div className="shell">
         <footer className="footer">

@@ -77,8 +77,59 @@ def _run(task_id: str, url: str) -> None:
         _update(task_id, status="error", error={"kind": "internal", "message": f"分析失败：{exc}"})
 
 
+def _run_local(task_id: str, path: Path) -> None:
+    try:
+        _update(task_id, status="running", stage="listing", pct=10, detail="读取本地快照")
+        report = pipeline.analyze_dir(path, _progress_cb(task_id))
+        _update(
+            task_id,
+            status="done",
+            stage="done",
+            pct=100,
+            report_id=report["id"],
+            score=report["score"]["total"],
+            verdict=report["score"]["verdict"],
+        )
+    except Exception as exc:  # noqa: BLE001
+        _update(task_id, status="error", error={"kind": "internal", "message": f"分析失败：{exc}"})
+
+
+def _resolve_demo_path(rel: str) -> Path:
+    """把演示路径限制在仓库目录内，防止被拿来读任意文件。"""
+    base = config.BASE_DIR.resolve()
+    target = (base / rel).resolve()
+    if not str(target).startswith(str(base)) or not target.is_dir():
+        raise HTTPException(
+            status_code=400, detail={"kind": "invalid_path", "message": "演示路径不合法"}
+        )
+    return target
+
+
 @app.post("/api/analyze")
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
+    local = str(payload.get("local") or "").strip()
+    if local:
+        if not config.ALLOW_LOCAL_DEMO:
+            raise HTTPException(
+                status_code=403,
+                detail={"kind": "disabled", "message": "本地演示已关闭（ALLOW_LOCAL_DEMO=0）"},
+            )
+        target = _resolve_demo_path(local)
+        task_id = pipeline.new_report_id() + pipeline.new_report_id()[:4]
+        with _tasks_lock:
+            TASKS[task_id] = {
+                "id": task_id,
+                "url": str(target),
+                "repo_key": local,
+                "status": "queued",
+                "stage": "queued",
+                "detail": "排队中",
+                "pct": 0,
+                "created_at": _now(),
+            }
+        threading.Thread(target=_run_local, args=(task_id, target), daemon=True).start()
+        return {"task_id": task_id, "repo_key": local}
+
     url = str(payload.get("url") or "").strip()
     try:
         ref = acquire.parse_url(url)
@@ -154,6 +205,10 @@ def health() -> dict[str, Any]:
             "base_url": config.LLM_BASE_URL if config.LLM_ENABLED else None,
         },
         "github_token": bool(config.GITHUB_TOKEN),
+        "demo": {
+            "local": config.ALLOW_LOCAL_DEMO,
+            "target": config.DEMO_TARGET if config.ALLOW_LOCAL_DEMO else None,
+        },
         "time": _now(),
     }
 

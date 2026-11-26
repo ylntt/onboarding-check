@@ -28,7 +28,7 @@ export default function Report({ id }) {
     if (!report) return
     setRefreshing(true)
     try {
-      const { task_id } = await startAnalysis(report.repo.html_url)
+      const { task_id } = await startAnalysis({ url: report.repo.html_url })
       for (let i = 0; i < 120; i += 1) {
         await new Promise((resolve) => setTimeout(resolve, 800))
         const task = await getTask(task_id)

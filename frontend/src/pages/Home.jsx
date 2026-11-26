@@ -16,7 +16,7 @@ const EXAMPLES = [
   'https://github.com/curl/curl',
 ]
 
-export default function Home() {
+export default function Home({ health }) {
   const [url, setUrl] = useState('')
   const [task, setTask] = useState(null)
   const [error, setError] = useState('')
@@ -56,10 +56,18 @@ export default function Home() {
     event?.preventDefault()
     const value = url.trim()
     if (!value) return
+    await run({ url: value })
+  }
+
+  const runDemo = async () => {
+    await run({ local: health?.demo?.target || 'fixtures/trap-repo' })
+  }
+
+  const run = async (payload) => {
     setError('')
     setTask({ status: 'queued', stage: 'queued', pct: 0, detail: '提交中' })
     try {
-      const data = await startAnalysis(value)
+      const data = await startAnalysis(payload)
       setTask({ status: 'queued', stage: 'queued', pct: 1, detail: '排队中' })
       poll(data.task_id)
     } catch (err) {
@@ -113,6 +121,18 @@ export default function Home() {
                 {item.replace('https://github.com/', '')}
               </button>
             ))}
+            {health?.demo?.local && (
+              <button
+                type="button"
+                className="example"
+                style={{ borderStyle: 'dashed', color: '#b42318' }}
+                disabled={busy}
+                onClick={runDemo}
+                title="一个故意集齐所有问题的样本仓库：唯一 Windows 入口、硬编码路径、.env 入库、文档命令失效"
+              >
+                陷阱仓（全问题样本）
+              </button>
+            )}
           </div>
         </form>
 

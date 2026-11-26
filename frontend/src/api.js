@@ -24,11 +24,12 @@ async function request(path, options) {
   return data
 }
 
-export function startAnalysis(url) {
+export function startAnalysis(payload) {
+  const body = typeof payload === 'string' ? { url: payload } : payload
   return request('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify(body),
   })
 }
 

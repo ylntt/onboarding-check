@@ -36,6 +36,11 @@ HTTP_TIMEOUT = float(os.getenv("HTTP_TIMEOUT", "25"))
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 ALLOWED_HOSTS = {"github.com", "www.github.com"}
 
+# 演示模式：允许分析仓库内的 fixtures 目录（陷阱仓），便于离线演示与回归。
+# 公网部署时请保持 0。
+ALLOW_LOCAL_DEMO = os.getenv("ALLOW_LOCAL_DEMO", "1").lower() in {"1", "true", "yes"}
+DEMO_TARGET = "fixtures/trap-repo"
+
 # ---------------------------------------------------------------- 评分模型
 # 维度权重：合计 100
 DIMENSIONS = [

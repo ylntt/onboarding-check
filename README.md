@@ -39,6 +39,14 @@ python -m backend.cli https://github.com/psf/requests --json # 机器可读
 python -m backend.cli --local fixtures/trap-repo             # 分析本地目录（回归测试用）
 ```
 
+### 一键看「最差情况」
+
+首页示例里有一个虚线按钮 **陷阱仓（全问题样本）**，点它直接分析仓库内的 `fixtures/trap-repo`：
+那个仓库故意集齐了唯一 Windows 入口、`.env` 入库、硬编码盘符路径、未声明依赖、脚本断链、
+README 命令失效等问题，能一次看到 `BLOCKED` 结论、3 条阻塞项和完整的风险清单。
+不需要网络、不消耗 GitHub 配额，适合录屏与评审。
+（公网部署请设 `ALLOW_LOCAL_DEMO=0` 关闭该入口。）
+
 ### 测试
 
 ```bash

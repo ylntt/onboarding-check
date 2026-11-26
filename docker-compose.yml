@@ -14,6 +14,9 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       # 可选：把 GitHub API 配额从 60 次/小时提升到 5000 次/小时
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      # 演示模式：允许首页「陷阱仓」按钮分析镜像内的 fixtures 目录。
+      # 公网部署请改为 0。
+      ALLOW_LOCAL_DEMO: ${ALLOW_LOCAL_DEMO:-1}
     volumes:
       - ./data:/app/data
     restart: unless-stopped
