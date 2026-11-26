@@ -1,0 +1,15 @@
+{
+  "name": "trap-repo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "set NODE_ENV=production && node app.js",
+    "dev": "sh scripts/dev.sh",
+    "build": "node build.js",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "*",
+    "lodash": "^4.17.21"
+  }
+}

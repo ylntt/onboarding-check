@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    image: git-onboarding-check:1.0.0
+    container_name: git-onboarding-check
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      # 大模型（留空则自动降级为规则模板，报告主体不受影响）
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      # 可选：把 GitHub API 配额从 60 次/小时提升到 5000 次/小时
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
